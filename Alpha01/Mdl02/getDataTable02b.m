@@ -97,7 +97,7 @@ V = spm_vol(filename);
 nVol = numel(V);
 Vols = struct;
 for ii = 1:nVol
-    Vols(ii).V = V;
+    Vols(ii).V = V(ii);
     Vols(ii).M = spm_read_vols(Vols(ii).V);
 end
 return

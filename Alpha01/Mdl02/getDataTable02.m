@@ -84,7 +84,7 @@ dtB.mcPnonc = dtB.pNonc - mean( dtB.pNonc);
 DataTable02 = renamevars(DataTable02,"subjectIds","subjectId");
 DataTable02 = join(DataTable02,dtB);
 
-Cd back and save
+%Cd back and save
 save(filename,"DataTable02","mmY");
 return
 
@@ -106,7 +106,7 @@ V = spm_vol(filename);
 nVol = numel(V);
 Vols = struct;
 for ii = 1:nVol
-    Vols(ii).V = V;
+    Vols(ii).V = V(ii);
     Vols(ii).M = spm_read_vols(Vols(ii).V);
 end
 return
