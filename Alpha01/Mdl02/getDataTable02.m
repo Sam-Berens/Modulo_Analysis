@@ -13,7 +13,7 @@ dirs.Data = '../../../Data';
 
 %%
 hemiName = {'l'; 'r'};
-hippoMasks = struct('V',[],'M',[],'idx',[]);
+hippoMasks = struct('V',[],'M',[],'idx',[],'MniY',[]);
 for iHemi = 1:2
     cHemi = hemiName{iHemi};
     cDir = dir([fullfile(dirs.Data,'_Group','MniRois'),...
@@ -28,8 +28,6 @@ end
 G = 'G1';
 
 % CD out
-wd = pwd;
-cd ..;
 
 subjectIds = getSubjectIds(G);
 nSubs = numel(subjectIds);
@@ -44,9 +42,9 @@ for iColoc = -1:2:1
     for iHemi=-1:2:1
         hemIdx = ((iHemi >0) + 1);
         cHemi = hemiName{hemIdx};
-        coLocation = ones(nSubs,1)*iColoc;
+        colocation = ones(nSubs,1)*iColoc;
         hemisphere = ones(nSubs,1)*iHemi;
-        corr_method1 = nan(nSubs,1);
+        zCorr = nan(nSubs,1);
         for iSubject=1:nSubs
             subjectId = subjectIds(iSubject);
             %% Method 1: corr on each sub, using mni coords and mni-normed log(q)
@@ -65,12 +63,13 @@ for iColoc = -1:2:1
             %store log(q) values from inside the mni roi for that subject
             roiLq = clQ(hippoMasks(hemIdx).idx);
             if sum(~isnan(roiLq)) < 3
-                corr_method1(iSubject) = nan;
+                zCorr(iSubject) = nan;
             else
-                corr_method1(iSubject) = corr(mmY.(cHemi),roiLq, 'Rows','complete');
+                zCorr(iSubject) = atanh(...
+                    corr(mmY.(cHemi),roiLq, 'Rows','complete'));
             end
         end
-        t = table(subjectIds,hemisphere,coLocation,corr_method1);
+        t = table(subjectIds,hemisphere,colocation,zCorr);
         if iHemi==-1 && iColoc==-1
             DataTable02 = t;
         else
@@ -79,18 +78,13 @@ for iColoc = -1:2:1
     end
 end
 
-
-%Fischer Z-transform
-DataTable02.zCorr_m1 = atanh(DataTable02.corr_method1);
-
 %get performance on nonCom
 dtB = get_pNonc(G);
 dtB.mcPnonc = dtB.pNonc - mean( dtB.pNonc);
 DataTable02 = renamevars(DataTable02,"subjectIds","subjectId");
 DataTable02 = join(DataTable02,dtB);
 
-% Cd back and save
-cd(wd);
+Cd back and save
 save(filename,"DataTable02","mmY");
 return
 
