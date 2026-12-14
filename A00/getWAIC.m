@@ -1,4 +1,4 @@
-function [wAIC] = getWAIC(G,model)
+function [wAIC,Elpds] = getWAIC(G,model)
 
 % Get subject list
 subjectIds = getSubjectIds(G);
@@ -20,6 +20,7 @@ nSubjects = numel(subjectIds);
 wAIC = nan(nSubjects,1);
 wAIC_se = nan(nSubjects,1);
 elppd_se = nan(nSubjects,1);
+Elpds = cell(nSubjects,1);
 
 for iSubject = 1:nSubjects
 
@@ -48,11 +49,13 @@ for iSubject = 1:nSubjects
     % Step 5: Compute the WAIC
     wAIC(iSubject) = -2 * elppd;
 
-    % Step 6: Compute the stadard errors
+    % Step 6: Compute the standard errors
     elpds = lppd - ppp;
+    Elpds{iSubject} = elpds;   % keep pointwise values
     nTrials = numel(elpds);
     elppd_se(iSubject) = sqrt(nTrials * var(elpds));
     wAIC_se(iSubject) = 2 * elppd_se(iSubject);
+
 end
 
 % Format the output table
