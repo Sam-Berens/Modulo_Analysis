@@ -136,20 +136,20 @@ model {
     vector[nTry[iTrial]] rlProb;
     real top;
     real bot = 1;
+ 
     for (k in 1 : nTry[iTrial]) {
       if (Ycor[iTrial, k]) {
         top = prCorr;
       } else {
-        top = prInco;
+        top = prInco * (1 - (k-1)/5.0);   // adjust by proportion of remaining incorrs
       }
       if (k > 1) {
-        bot = 1 - (k-1)*prInco/5;
-      }
+        bot = 1 - (k-1)*prInco/5.0;         // normalise by remaining probability
+    }
       top = fmax(top, 1e-15);
       bot = fmax(bot, 1e-15);
       rlProb[k] = log(top) - log(bot);
-    }
-    
+  }
     // Update the log-likelihood for the current trial.
     lq[iTrial] = sum(rlProb);
   }
