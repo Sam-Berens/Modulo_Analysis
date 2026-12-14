@@ -1,10 +1,9 @@
-function [DataTable01] = getDataTable01()
+function [DataTable01] = getDataTable01(G)
 if exist('DataTable01.mat','file')
     DataTable01 = load('DataTable01.mat');
     DataTable01 = DataTable01.DataTable01;
     return
 end
-G = 'G1';
 DataTable01 = get_pNonc(G);
 nSubjects = height(DataTable01);
 
