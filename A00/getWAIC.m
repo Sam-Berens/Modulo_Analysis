@@ -51,7 +51,7 @@ for iSubject = 1:nSubjects
 
     % Step 6: Compute the standard errors
     elpds = lppd - ppp;
-    Elpds{iSubject} = elpds;   % keep pointwise values
+    Elpds{iSubject} = elpds;
     nTrials = numel(elpds);
     elppd_se(iSubject) = sqrt(nTrials * var(elpds));
     wAIC_se(iSubject) = 2 * elppd_se(iSubject);
